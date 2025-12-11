@@ -1,0 +1,219 @@
+<!--
+  pricing_calculator_index.html
+  Simple RTL pricing calculator for finishing (تشطيب)
+  Prices per user request:
+    - اقتصادية: 1500
+    - متوسطة: 2500
+    - لاكشري: 4000
+    - سوبر لاكشري: 5500
+
+  Usage:
+  1. Save this file as index.html
+  2. Open locally in a browser (double-click)
+  3. To publish: push to GitHub and enable Pages OR drag & drop to Netlify
+
+  GitHub quick commands (replace <repo-url> with your repo):
+    git init
+    git add index.html
+    git commit -m "Add pricing calculator"
+    git branch -M main
+    git remote add origin <repo-url>
+    git push -u origin main
+
+  Netlify: https://app.netlify.com/drop
+-->
+
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>حاسبة سعر التشطيب — Gaya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1724; --card:#0f1728; --muted:#9ca3af; --accent:#f2c94c;
+    --glass: rgba(255,255,255,0.03);
+    font-family: 'Cairo', sans-serif;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:#fff;direction:rtl}
+  .wrap{max-width:860px;margin:18px auto;padding:18px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0}
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:18px;margin-top:18px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
+
+  /* Cards */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:520px){.cards{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),#07101a);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 24px rgba(2,6,23,0.6);cursor:pointer}
+  .card .row{display:flex;align-items:center;justify-content:space-between}
+  .card .title{font-weight:700}
+  .card .price{font-weight:800}
+  .card.vip{border:2px solid rgba(242,201,76,0.12);background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+  .card.selected{outline:3px solid rgba(242,201,76,0.12);transform:translateY(-4px)}
+  .features{color:var(--muted);margin-top:8px;font-size:13px}
+
+  /* Control panel */
+  .panel{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+  input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:#07121b;color:#fff;font-size:16px}
+  .calcBtn{width:100%;background:var(--accent);border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:12px}
+  .result{margin-top:12px;padding:12px;border-radius:10px;background:#071421;color:#fff}
+  .small{font-size:13px;color:var(--muted)}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  .actions button{background:transparent;color:var(--accent);border:1px solid rgba(242,201,76,0.18);padding:8px;border-radius:8px;cursor:pointer}
+
+  footer{margin-top:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>حاسبة سعر التشطيب</h1>
+    <div class="small">ادخل المساحة واختر الباقة واحصل على كوتيشن فوري</div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="cards" id="planCards">
+        <div class="card" data-key="economic">
+          <div class="row"><div class="title">الباقة الاقتصادية</div><div class="price">سعر/متر: <strong id="p-econ">1,500</strong> ج</div></div>
+          <div class="features">خامات اقتصادية وجودة مناسبة — مناسب للميزانيات المحدودة</div>
+        </div>
+
+        <div class="card" data-key="medium">
+          <div class="row"><div class="title">الباقة المتوسطة</div><div class="price">سعر/متر: <strong id="p-med">2,500</strong> ج</div></div>
+          <div class="features">خامات محسنة ومظهر متوازن بين السعر والجودة</div>
+        </div>
+
+        <div class="card" data-key="lux">
+          <div class="row"><div class="title">باقة لاكشري</div><div class="price">سعر/متر: <strong id="p-lux">4,000</strong> ج</div></div>
+          <div class="features">خامات فاخرة وتصميم أنيق — تجربة متكاملة</div>
+        </div>
+
+        <div class="card vip" data-key="superlux">
+          <div class="row"><div class="title">سوبر لاكشري 👑</div><div class="price">سعر/متر: <strong id="p-super">5,500</strong> ج</div></div>
+          <div class="features">أعلى مستوى من الخامات، تصميم فاخر وخدمات مميزة</div>
+        </div>
+      </section>
+    </main>
+
+    <aside>
+      <div class="panel">
+        <label>أدخل عدد المتر (م²)</label>
+        <input id="area" type="number" min="1" placeholder="مثال: 120" />
+
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;justify-content:space-between">
+          <div class="small">الباقة المختارة: <strong id="chosen">لا شيء</strong></div>
+          <button id="clearBtn" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer">مسح</button>
+        </div>
+
+        <button class="calcBtn" id="calcBtn">احسب السعر</button>
+
+        <div class="result" id="result" style="display:none">
+          <div id="summary"></div>
+          <div class="actions">
+            <button id="copyBtn">نسخ</button>
+            <button id="waBtn">مشاركة واتساب</button>
+            <button id="pdfBtn">تحميل PDF</button>
+          </div>
+        </div>
+
+      </div>
+
+      <footer>
+        *السعر مبدئي وقد يتغير بناءً على فحص الموقع واختيار الخامات النهائية.
+      </footer>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // Prices as requested
+  const PRICES = { economic:1500, medium:2500, lux:4000, superlux:5500 };
+  let selected = null;
+
+  const cards = document.querySelectorAll('.card');
+  const chosenEl = document.getElementById('chosen');
+  const areaInput = document.getElementById('area');
+  const calcBtn = document.getElementById('calcBtn');
+  const resultBox = document.getElementById('result');
+  const summary = document.getElementById('summary');
+  const copyBtn = document.getElementById('copyBtn');
+  const waBtn = document.getElementById('waBtn');
+  const pdfBtn = document.getElementById('pdfBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // select behavior
+  cards.forEach(card=>{
+    card.addEventListener('click', ()=>{
+      cards.forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      selected = card.dataset.key;
+      const names = {economic:'اقتصادية', medium:'متوسطة', lux:'لاكشري', superlux:'سوبر لاكشري'};
+      chosenEl.textContent = names[selected] || selected;
+    });
+  });
+
+  function formatNum(n){ return n.toLocaleString('ar-EG'); }
+
+  calcBtn.addEventListener('click', ()=>{
+    const area = Number(areaInput.value);
+    if(!selected){ alert('اختار باقة أولاً'); return; }
+    if(!area || area<=0){ alert('ادخل عدد متر صحيح'); return; }
+
+    const pricePer = PRICES[selected];
+    const total = area * pricePer;
+
+    const nameMap = {economic:'الباقة الاقتصادية', medium:'الباقة المتوسطة', lux:'باقة لاكشري', superlux:'سوبر لاكشري'};
+
+    const summaryText = `\nعدد المتر: ${formatNum(area)} م²\nالباقة: ${nameMap[selected]}\nسعر المتر: ${formatNum(pricePer)} جنيه\nالسعر النهائي: ${formatNum(total)} جنيه\n`;
+    summary.textContent = summaryText.trim();
+    resultBox.style.display = 'block';
+
+    waBtn.dataset.msg = encodeURIComponent(summaryText);
+    copyBtn.dataset.text = summaryText;
+
+    // generate a simple object for JSON export (optional)
+    resultBox.dataset.json = JSON.stringify({area, plan:selected, pricePer, total});
+  });
+
+  copyBtn.addEventListener('click', async ()=>{
+    const txt = copyBtn.dataset.text || summary.textContent;
+    try{ await navigator.clipboard.writeText(txt); alert('تم نسخ الكوتيشن'); }
+    catch(e){ alert('النسخ فشل — انسخ يدويًا'); }
+  });
+
+  waBtn.addEventListener('click', ()=>{
+    const msg = waBtn.dataset.msg || encodeURIComponent(summary.textContent || '');
+    const url = `https://wa.me/?text=${msg}`;
+    window.open(url,'_blank');
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    areaInput.value = '';
+    selected = null;
+    cards.forEach(c=>c.classList.remove('selected'));
+    chosenEl.textContent = 'لا شيء';
+    resultBox.style.display = 'none';
+  });
+
+  // Simple PDF export using browser printing
+  pdfBtn.addEventListener('click', ()=>{
+    const content = summary.textContent || '';
+    if(!content){ alert('لا يوجد كوتيشن للطباعة'); return; }
+    const popup = window.open('', '_blank');
+    popup.document.write(`<pre style="font-family: cairo, sans-serif; font-size:16px">${content}</pre>`);
+    popup.document.close();
+    popup.focus();
+    popup.print();
+  });
+
+  // allow pressing Enter to calculate
+  areaInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') calcBtn.click(); });
+</script>
+</body>
+</html>
